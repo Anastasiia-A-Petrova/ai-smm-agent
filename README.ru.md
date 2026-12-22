@@ -1,10 +1,10 @@
+# Мультиагентная SMM-система для календарных сообществ
+
 ![Node.js](https://img.shields.io/badge/Node.js-24.x-339933?logo=node.js&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES_Modules-F7DF1E?logo=javascript&logoColor=black)
 ![Gemini](https://img.shields.io/badge/AI-Gemini-4285F4?logo=google&logoColor=white)
 ![Groq](https://img.shields.io/badge/AI-Groq-F55036?logo=groq&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
-
-# Мультиагентная SMM-система для календарных сообществ
 
 **ИИ-ассистент для подготовки контента сообществ, посвящённых праздникам, памятным датам, событиям календаря и тематическим поводам.**
 
