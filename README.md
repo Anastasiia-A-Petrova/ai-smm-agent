@@ -12,6 +12,16 @@ Instead of relying on a single AI prompt, the system uses specialized agents tha
 
 The system was developed and tested in the context of a real social media community, **«ЕСТЬ ПОВОД!»**, and is designed to be adaptable to other communities with similar editorial needs.
 
+## Screenshots
+
+### Dashboard
+
+![Dashboard](screenshots/dashboard.png)
+
+### Approval Queue
+
+![Approval Queue](screenshots/approval-queue.png)
+
 ## Key Features
 
 - **Calendar research** — discovers and analyzes upcoming holidays, observances, and commemorative dates.
