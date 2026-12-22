@@ -3,7 +3,6 @@
 ![Gemini](https://img.shields.io/badge/AI-Gemini-4285F4?logo=google&logoColor=white)
 ![Groq](https://img.shields.io/badge/AI-Groq-F55036?logo=groq&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
-![Статус](https://img.shields.io/badge/Статус-В_разработке-orange)
 
 # Мультиагентная SMM-система для календарных сообществ
 
