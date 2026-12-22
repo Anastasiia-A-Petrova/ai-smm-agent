@@ -1,0 +1,60 @@
+# Dependencies
+node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Generated content and working data
+approvals/queue/*
+!approvals/queue/.gitkeep
+
+drafts/*
+!drafts/.gitkeep
+
+history/runs/*
+!history/runs/.gitkeep
+
+plans/*
+!plans/.gitkeep
+
+research/*
+!research/.gitkeep
+
+visuals/generated/*
+!visuals/generated/.gitkeep
+
+visuals/queue/*
+!visuals/queue/.gitkeep
+
+data/calendar-candidates/*
+!data/calendar-candidates/.gitkeep
+
+# Temporary and local files
+*.tmp
+*.bak
+*.backup.js
+project-structure.txt
+dashboard-check.js
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+
+# Coverage and build artifacts
+coverage/
+dist/
+build/

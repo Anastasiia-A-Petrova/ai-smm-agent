@@ -1,0 +1,3299 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ЕСТЬ ПОВОД! — SMM-панель</title>
+
+  <style>
+    :root {
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: #302c40;
+      background: #f7f6fb;
+      font-synthesis: none;
+      --purple: #7964ad;
+      --purple-dark: #5e4b91;
+      --purple-light: #f0ecfa;
+      --pink: #d985ad;
+      --text: #302c40;
+      --muted: #9691a4;
+      --border: #eeebf3;
+      --surface: #ffffff;
+      --green: #32845a;
+      --red: #bd5964;
+      --yellow: #a77a32;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(ellipse at 5% 0%, #f8eaf3 0, transparent 32%),
+        radial-gradient(ellipse at 95% 0%, #ecebfc 0, transparent 30%),
+        #f7f6fb;
+    }
+
+    button, textarea { font: inherit; }
+
+    button { cursor: pointer; }
+
+    .topbar {
+      padding: 22px 4%;
+      background: rgba(255,255,255,.82);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+    }
+
+    .topbar-inner {
+      max-width: 1500px;
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #f9dce9, #e8e2fb);
+      font-size: 25px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: -.5px;
+    }
+
+    .brand p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .connection {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 13px;
+      border-radius: 30px;
+      background: #f1f8f3;
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .connection.offline {
+      background: #fff0f0;
+      color: var(--red);
+    }
+
+    .connection-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    main {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 30px 4% 60px;
+    }
+
+    .welcome {
+      margin-bottom: 25px;
+    }
+
+    .welcome h2 {
+      margin: 0;
+      font-size: 25px;
+      letter-spacing: -.7px;
+    }
+
+    .welcome p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Статистика */
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 13px;
+      margin-bottom: 28px;
+    }
+
+    .stat {
+      position: relative;
+      overflow: hidden;
+      padding: 16px 17px;
+      min-height: 104px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 3px 14px #45365b06;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .stat:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px #45365b0c;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .stat-value {
+      display: block;
+      margin-top: 15px;
+      font-size: 30px;
+      line-height: 1;
+      font-weight: 700;
+      letter-spacing: -1px;
+    }
+
+    .stat-icon {
+      position: absolute;
+      right: 14px;
+      top: 13px;
+      font-size: 19px;
+      opacity: .65;
+    }
+
+    .stat.pink { border-top: 3px solid #e8a8c6; }
+    .stat.purple { border-top: 3px solid #b8a6e4; }
+    .stat.green { border-top: 3px solid #9bcdb0; }
+    .stat.blue { border-top: 3px solid #a9c4e8; }
+    .stat.red { border-top: 3px solid #e3a4a9; }
+    .stat.yellow { border-top: 3px solid #e5c68c; }
+
+    /* Общие блоки */
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 19px;
+      box-shadow: 0 5px 22px #45365b08;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: -.3px;
+    }
+
+    .panel-subtitle {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 5px;
+    }
+
+    .count {
+      min-width: 27px;
+      padding: 5px 9px;
+      border-radius: 20px;
+      background: var(--purple-light);
+      color: var(--purple-dark);
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Рабочая область */
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(320px, .95fr) minmax(0, 1.55fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .queue-panel {
+      overflow: hidden;
+    }
+
+    .manual-review-panel {
+      margin-bottom: 22px;
+      overflow: hidden;
+    }
+
+    .manual-review-list {
+      display: grid;
+      gap: 12px;
+      padding: 18px 22px;
+    }
+
+    /* Сворачиваемые черновики */
+    .manual-review-collapse {
+      width: 100%;
+    }
+
+    .manual-review-summary {
+      cursor: pointer;
+      list-style: none;
+      user-select: none;
+    }
+
+    .manual-review-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .manual-review-summary .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .manual-review-summary .panel-header::after {
+      content: "⌄";
+      font-size: 22px;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+    }
+
+    .manual-review-collapse[open] .manual-review-summary .panel-header::after {
+      transform: rotate(180deg);
+    }
+
+    .manual-review-card {
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      background: var(--surface, #fff);
+      box-shadow: 0 3px 14px #45365b08;
+      transition: box-shadow .2s ease, border-color .2s ease;
+    }
+
+    .manual-review-card:hover {
+      border-color: #ded4eb;
+      box-shadow: 0 6px 20px #45365b0d;
+    }
+
+    .manual-review-card h3 {
+      margin: 0 0 12px;
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.4;
+      font-weight: 700;
+    }
+
+    .manual-review-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .manual-review-meta span {
+      padding: 5px 9px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #faf9fc;
+    }
+
+    .manual-review-reason {
+      margin: 12px 0 16px;
+      padding: 11px 14px;
+      border: 1px solid #eee4f5;
+      border-left: 3px solid #b69acb;
+      border-radius: 0 10px 10px 0;
+      background: #faf7fc;
+      color: #685b73;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .manual-review-draft {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .manual-review-card details {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #faf9fc;
+    }
+
+    .manual-review-card summary {
+      cursor: pointer;
+      color: #705b86;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .manual-review-card details[open] summary {
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .manual-review-card .draft-content {
+      margin-top: 10px;
+      color: var(--text);
+      overflow-wrap: anywhere;
+      font-size: 13px;
+      line-height: 1.75;
+    }
+
+    .manual-review-card .draft-content h1,
+    .manual-review-card .draft-content h2,
+    .manual-review-card .draft-content h3 {
+      margin: 18px 0 9px;
+      color: #554467;
+      line-height: 1.4;
+    }
+
+    .manual-review-card .draft-content p {
+      margin: 0 0 11px;
+    }
+
+    .manual-review-card .draft-content ul,
+    .manual-review-card .draft-content ol {
+      margin: 8px 0 14px;
+      padding-left: 22px;
+    }
+
+    .manual-review-card .draft-content li {
+      margin-bottom: 5px;
+    }
+
+    .manual-review-empty {
+      padding: 22px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    /* Архив */
+    .archive-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    /* Сворачиваемый архив */
+    .archive-collapse {
+      width: 100%;
+    }
+
+    .archive-summary {
+      cursor: pointer;
+      list-style: none;
+      user-select: none;
+    }
+
+    .archive-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .archive-summary .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .archive-summary .panel-header::after {
+      content: "⌄";
+      font-size: 22px;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+    }
+
+    .archive-collapse[open] .archive-summary .panel-header::after {
+      transform: rotate(180deg);
+    }
+
+    /* Фильтры архива */
+    .archive-filters {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(130px, 1fr)) auto;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 18px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface, #fff);
+    }
+
+    .archive-filter {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .archive-filter label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .archive-filter select,
+    .archive-filter input {
+      width: 100%;
+      min-width: 0;
+      padding: 10px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface, #fff);
+      color: var(--text, #333);
+      font: inherit;
+      font-size: 13px;
+    }
+
+    .archive-reset-button {
+      padding: 10px 14px;
+      border: 1px solid #e3d5f2;
+      border-radius: 9px;
+      background: #f8f3ff;
+      color: #7650a8;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .archive-reset-button:hover {
+      background: #eee3ff;
+    }
+
+    @media (max-width: 900px) {
+      .archive-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .archive-filters {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .archive-card {
+      padding: 15px 18px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface, #fff);
+    }
+
+    .archive-card h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+    }
+
+    .archive-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .archive-details {
+      margin-top: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    .archive-details summary {
+      cursor: pointer;
+      color: var(--primary, #9b6acb);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .archive-content {
+      margin-top: 14px;
+    }
+
+    .archive-content h4 {
+      margin: 16px 0 8px;
+      font-size: 14px;
+    }
+
+    .archive-content p,
+    .archive-content li {
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .archive-check {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-soft, #fff7fb);
+    }
+
+    .archive-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+
+    /* Кнопки ручной проверки и архивирования */
+    .manual-review-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .manual-approve-button {
+      padding: 10px 16px;
+      border: 1px solid #c9dfd0;
+      border-radius: 10px;
+      background: #edf7f0;
+      color: #397650;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .manual-approve-button:hover {
+      background: #dff0e4;
+      transform: translateY(-1px);
+    }
+
+    .archive-button {
+      padding: 10px 16px;
+      border: 1px solid #e5d5e8;
+      border-radius: 10px;
+      background: #faf4fb;
+      color: #90658f;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .archive-button:hover {
+      background: #f2e6f3;
+      transform: translateY(-1px);
+    }
+
+    .manual-approve-button:disabled,
+    .archive-button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .restore-button {
+      padding: 9px 16px;
+      border: 1px solid #d8c5ef;
+      border-radius: 10px;
+      background: #f5efff;
+      color: #7650a8;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .restore-button:hover {
+      background: #eadfff;
+    }
+
+    .queue-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding: 14px 17px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .filter {
+      padding: 7px 11px;
+      border: 1px solid transparent;
+      border-radius: 20px;
+      background: #f7f6fa;
+      color: #777186;
+      font-size: 12px;
+      transition: .2s;
+    }
+
+    .filter:hover {
+      background: var(--purple-light);
+      color: var(--purple-dark);
+    }
+
+    .filter.active {
+      background: #eee9f8;
+      border-color: #ded5f0;
+      color: var(--purple-dark);
+      font-weight: 700;
+    }
+
+    .queue-list {
+      padding: 10px;
+      max-height: 750px;
+      overflow-y: auto;
+    }
+
+    .publication {
+      padding: 15px;
+      margin-bottom: 8px;
+      border: 1px solid transparent;
+      border-radius: 13px;
+      cursor: pointer;
+      transition: .18s;
+    }
+
+    .publication:hover {
+      background: #faf8fd;
+      border-color: #eee8f6;
+    }
+
+    .publication.active {
+      background: #f8f4fc;
+      border-color: #d9cbea;
+      box-shadow: inset 3px 0 #a78bc9;
+    }
+
+    .publication h3 {
+      margin: 0 0 9px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .publication-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .platform {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Статусы */
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 9px;
+      border-radius: 20px;
+      background: #fff3df;
+      color: #9b702d;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge.approved,
+    .badge.completed {
+      background: #e8f5ec;
+      color: #347b50;
+    }
+
+    .badge.rejected,
+    .badge.failed {
+      background: #fcebed;
+      color: #ad4c59;
+    }
+
+    .badge.revision_requested {
+      background: #f0ebfa;
+      color: #735ba5;
+    }
+
+    .badge.running {
+      background: #eaf1fc;
+      color: #5272a5;
+    }
+
+    .badge.completed_with_errors {
+      background: #fff2df;
+      color: #9b702d;
+    }
+
+    /* Просмотр публикации */
+
+    .details {
+      min-height: 430px;
+      overflow: hidden;
+    }
+
+    .details-content {
+      padding: 23px;
+    }
+
+    .details-title {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.4;
+      letter-spacing: -.4px;
+    }
+
+    .details-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 9px;
+    }
+
+    .section-label {
+      margin: 24px 0 12px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .checks {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .check {
+      padding: 14px;
+      border-radius: 12px;
+      background: #f8f7fb;
+      border: 1px solid #f0edf5;
+    }
+
+    .check span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .check strong {
+      display: block;
+      margin-top: 7px;
+      font-size: 14px;
+    }
+
+    .post-text {
+      padding: 19px;
+      border: 1px solid #f0edf5;
+      border-radius: 13px;
+      background: #fcfbfd;
+      font-size: 14px;
+      line-height: 1.75;
+      overflow-wrap: anywhere;
+    }
+
+    .post-text p { margin: 0 0 13px; }
+    .post-text p:last-child { margin-bottom: 0; }
+
+    .post-text h1,
+    .post-text h2,
+    .post-text h3 {
+      color: #493d61;
+      margin: 20px 0 9px;
+    }
+
+    .post-text h1 { font-size: 20px; }
+    .post-text h2 { font-size: 18px; }
+    .post-text h3 { font-size: 16px; }
+
+    .post-text ul,
+    .post-text ol {
+      padding-left: 23px;
+      margin: 10px 0 15px;
+    }
+
+    .post-text li { margin-bottom: 6px; }
+    .post-text strong { color: #493d61; }
+
+    .sources {
+      display: grid;
+      gap: 8px;
+    }
+
+    .source {
+      display: block;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: #f8f6fc;
+      color: #705c9f;
+      font-size: 12px;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+
+    .source:hover { background: #f0ebfa; }
+
+    .decision {
+      margin-top: 25px;
+      padding-top: 21px;
+      border-top: 1px solid var(--border);
+    }
+
+    .decision textarea {
+      width: 100%;
+      min-height: 85px;
+      resize: vertical;
+      padding: 13px;
+      border: 1px solid #e7e1ef;
+      border-radius: 11px;
+      outline: none;
+      font: inherit;
+      font-size: 13px;
+      background: #fdfcff;
+    }
+
+    .decision textarea:focus {
+      border-color: #b7a4d8;
+      box-shadow: 0 0 0 3px #eee8f7;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .action-btn {
+      padding: 11px 16px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: .2s;
+    }
+
+    .action-btn:hover { transform: translateY(-1px); }
+
+    .approve {
+      background: #e8f5ec;
+      color: #347b50;
+    }
+
+    .revision {
+      background: #f0ebfa;
+      color: #735ba5;
+    }
+
+    .reject {
+      background: #fcebed;
+      color: #ad4c59;
+    }
+
+    .action-btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* История и ошибки */
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+
+    /* Очередь визуальных задач */
+    .visual-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      padding: 0 22px 16px;
+    }
+
+    .visual-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .visual-stat span {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .visual-stat small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .visual-task {
+      padding: 15px 16px;
+      margin-bottom: 9px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .visual-task:last-child {
+      margin-bottom: 0;
+    }
+
+    .visual-retry-btn {
+      margin-top: 12px;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .visual-retry-btn:hover {
+      background: var(--background);
+    }
+
+    .visual-retry-btn:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+
+    @media (max-width: 600px) {
+      .visual-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding-left: 17px;
+        padding-right: 17px;
+      }
+    }
+
+    .list-content {
+      padding: 7px 19px;
+      max-height: 390px;
+      overflow-y: auto;
+    }
+
+    .run-item,
+    .error-item {
+      padding: 14px 3px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .run-item:last-child,
+    .error-item:last-child {
+      border-bottom: 0;
+    }
+
+    .item-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .item-heading h3 {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .run-meta {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .error-item {
+      border-left: 3px solid #e5a2aa;
+      padding-left: 12px;
+    }
+
+    .empty {
+      padding: 28px 15px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .error {
+      padding: 15px;
+      color: var(--red);
+      font-size: 13px;
+    }
+
+    .refresh {
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: white;
+      color: #766b8d;
+      font-size: 12px;
+    }
+
+    .refresh:hover {
+      background: #f8f5fc;
+    }
+
+    /* Управление ежедневным процессом */
+
+    .daily-control {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 25px;
+      padding: 20px 22px;
+      background: rgba(255,255,255,.92);
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      box-shadow: 0 4px 18px #45365b07;
+    }
+
+    .daily-info h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .daily-info p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .daily-status {
+      margin-top: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .daily-stage {
+      color: var(--purple-dark);
+      font-weight: 600;
+    }
+
+    .daily-output {
+      display: none;
+      max-height: 150px;
+      overflow-y: auto;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8f7fb;
+      color: #777186;
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .daily-output.visible {
+      display: block;
+    }
+
+    .daily-button {
+      min-width: 210px;
+      padding: 13px 18px;
+      border: 0;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #8b76bb, #7160a5);
+      color: white;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px #7964ad30;
+      transition: .2s;
+    }
+
+    .daily-button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px #7964ad40;
+    }
+
+    .daily-button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+
+    .retry-controls {
+      margin: 0 18px 16px;
+    }
+
+    .retry-button {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #ddd0ed;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f7f0ff, #f1edff);
+      color: #765c9f;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 3px 10px #7964ad12;
+      transition: .2s;
+    }
+
+    .retry-button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 14px #7964ad25;
+      background: linear-gradient(135deg, #f2e8ff, #eae5ff);
+    }
+
+    .retry-button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .retry-status {
+      display: none;
+      margin-top: 9px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: #f8f5fc;
+      color: #6f6380;
+      font-size: 12px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .retry-status.visible {
+      display: block;
+    }
+
+
+    @media (max-width: 750px) {
+      .daily-control {
+        grid-template-columns: 1fr;
+      }
+
+      .daily-button {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 1100px) {
+      .stats { grid-template-columns: repeat(3, 1fr); }
+      .workspace { grid-template-columns: minmax(260px, .8fr) minmax(0, 1.4fr); }
+    }
+
+    @media (max-width: 750px) {
+      .topbar { padding: 17px 5%; }
+      .topbar-inner { align-items: flex-start; }
+      .brand h1 { font-size: 17px; }
+      .brand p { font-size: 11px; }
+      .brand-icon { width: 42px; height: 42px; }
+      .connection { font-size: 0; padding: 10px; }
+      .connection-dot { width: 9px; height: 9px; }
+      main { padding: 23px 4% 40px; }
+      .welcome h2 { font-size: 21px; }
+      .stats { grid-template-columns: repeat(2, 1fr); gap: 9px; }
+      .stat { padding: 15px; min-height: 100px; }
+      .stat-value { font-size: 25px; }
+      .workspace,
+      .bottom-grid { grid-template-columns: 1fr; }
+      .queue-list { max-height: 400px; }
+      .details-content { padding: 18px; }
+      .details-title { font-size: 19px; }
+      .panel-header { padding: 17px; }
+    }
+
+    @media (max-width: 390px) {
+      .checks { grid-template-columns: 1fr; }
+      .stat-label { font-size: 11px; }
+      .actions { flex-direction: column; }
+      .action-btn { width: 100%; }
+    }
+
+    /* Результаты проверки фактов */
+    .fact-check-details {
+      margin: 16px 0;
+      padding: 18px;
+      border: 1px solid #e9e3f2;
+      border-radius: 16px;
+      background: #fcfaff;
+    }
+
+    .fact-check-details h4 {
+      margin: 0 0 14px;
+      color: #493d5d;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .fact-check-counts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .fact-check-counts span {
+      padding: 11px 12px;
+      border: 1px solid #e9e3f2;
+      border-radius: 11px;
+      background: #fff;
+      color: #62566f;
+      font-size: 12px;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .fact-check-claim {
+      margin-top: 12px;
+      padding: 15px;
+      border: 1px solid #ebe6f1;
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .fact-check-claim-status {
+      display: inline-flex;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 5px 10px;
+      border-radius: 20px;
+      background: #f0ebf8;
+      color: #735b91;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .fact-check-claim-text {
+      color: #393342;
+      font-size: 13px;
+      line-height: 1.6;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .fact-check-evidence {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-left: 3px solid #b9a5d5;
+      border-radius: 0 9px 9px 0;
+      background: #f8f5fc;
+      color: #62566f;
+      font-size: 12px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .fact-check-evidence strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #735b91;
+    }
+
+    .fact-check-explanation {
+      margin-top: 10px;
+      color: #6d6675;
+      font-size: 12px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    /* Цвета статусов проверки */
+    .fact-check-claim:has(.fact-check-claim-status) {
+      border-left: 3px solid #d8cde8;
+    }
+
+    .fact-check-claim:has(.fact-check-claim-status:first-child) {
+      border-left-color: #d8cde8;
+    }
+
+    .fact-check-claim-status {
+      letter-spacing: .1px;
+    }
+
+    /* Источники проверки */
+    .fact-check-sources {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #e9e3f2;
+      color: #62566f;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .fact-check-sources > strong {
+      display: block;
+      margin-bottom: 8px;
+      color: #493d5d;
+      font-size: 13px;
+    }
+
+    .fact-check-sources a {
+      display: inline-block;
+      margin: 3px 0;
+      color: #8065a5;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+
+    .fact-check-sources a:hover {
+      color: #5f4783;
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      .fact-check-details {
+        padding: 14px;
+      }
+
+      .fact-check-counts {
+        grid-template-columns: 1fr;
+        gap: 7px;
+      }
+
+      .fact-check-counts span {
+        text-align: left;
+      }
+    }
+
+    /* Цветовая индикация результатов фактчекинга */
+    .fact-check-supported {
+      border-left-color: #79b895;
+    }
+
+    .fact-check-supported .fact-check-claim-status {
+      background: #eaf6ee;
+      color: #397650;
+    }
+
+    .fact-check-unsupported {
+      border-left-color: #e5a0b0;
+    }
+
+    .fact-check-unsupported .fact-check-claim-status {
+      background: #fff0f3;
+      color: #a64f68;
+    }
+
+    .fact-check-contradictory {
+      border-left-color: #ad91d0;
+    }
+
+    .fact-check-contradictory .fact-check-claim-status {
+      background: #f2ecfa;
+      color: #73519a;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">☀️</div>
+        <div>
+          <h1>ЕСТЬ ПОВОД! <span style="color:#a28cbe">/ SMM</span></h1>
+          <p>Центр управления контентом</p>
+        </div>
+      </div>
+
+      <div class="connection" id="connection">
+        <span class="connection-dot"></span>
+        Подключение...
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="welcome">
+      <h2>Рабочая панель</h2>
+      <p>Публикации, согласование, история работы агентов и контроль ошибок.</p>
+    </section>
+
+    <!-- Управление ежедневным процессом -->
+    <section class="daily-control">
+
+      <div class="daily-info">
+        <h3>⚙️ Ежедневный процесс SMM-агента</h3>
+
+        <p>
+          Исследование праздников, планирование контента
+          и подготовка публикаций для социальных сетей.
+        </p>
+
+        <div class="daily-status" id="dailyStatus">
+          <span class="badge">Проверка состояния...</span>
+        </div>
+
+        <div class="daily-output" id="dailyOutput"></div>
+      </div>
+
+      <button
+        class="daily-button"
+        id="startDailyButton"
+        onclick="startDailyRun()"
+      >
+        ▶ Запустить ежедневный процесс
+      </button>
+
+    </section>
+
+    <!-- Общая статистика -->
+    <section class="stats">
+      <div class="stat pink">
+        <span class="stat-icon">📝</span>
+        <div class="stat-label">Всего публикаций</div>
+        <strong class="stat-value" id="total">—</strong>
+      </div>
+
+      <div class="stat yellow">
+        <span class="stat-icon">⏳</span>
+        <div class="stat-label">Ожидают проверки</div>
+        <strong class="stat-value" id="pending">—</strong>
+      </div>
+
+      <div class="stat green">
+        <span class="stat-icon">✓</span>
+        <div class="stat-label">Одобрено</div>
+        <strong class="stat-value" id="approved">—</strong>
+      </div>
+
+      <div class="stat purple">
+        <span class="stat-icon">⚙️</span>
+        <div class="stat-label">Всего запусков</div>
+        <strong class="stat-value" id="runsTotal">—</strong>
+      </div>
+
+      <div class="stat red">
+        <span class="stat-icon">↗</span>
+        <div class="stat-label">Неудачные запуски</div>
+        <strong class="stat-value" id="runsFailed">—</strong>
+      </div>
+
+      <div class="stat blue">
+        <span class="stat-icon">⚠️</span>
+        <div class="stat-label">Зафиксировано ошибок</div>
+        <strong class="stat-value" id="errorsTotal">—</strong>
+      </div>
+    </section>
+
+    <!-- Черновики на ручной проверке -->
+    <section class="panel manual-review-panel">
+      <details class="manual-review-collapse">
+        <summary class="manual-review-summary">
+          <div class="panel-header">
+            <div>
+              <h2>Черновики на ручной проверке</h2>
+              <div class="panel-subtitle">
+                Публикации, которым требуется дополнительная проверка перед согласованием
+              </div>
+            </div>
+            <span class="count" id="draftsCount">0</span>
+          </div>
+        </summary>
+
+        <div id="manualReviewDrafts" class="manual-review-list">
+          <div class="empty-state">
+            Загрузка черновиков...
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- Очередь и просмотр -->
+    <section class="workspace">
+
+      <div class="panel queue-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Очередь публикаций</h2>
+            <div class="panel-subtitle">Выбери пост для просмотра и согласования</div>
+          </div>
+          <span class="count" id="queueCount">0</span>
+        </div>
+
+        <div class="queue-filters">
+          <button class="filter active" data-filter="all">Все</button>
+          <button class="filter" data-filter="pending">На проверке</button>
+          <button class="filter" data-filter="approved">Одобрено</button>
+          <button class="filter" data-filter="revision_requested">На доработке</button>
+          <button class="filter" data-filter="rejected">Отклонено</button>
+        </div>
+
+        <div class="queue-list" id="queue">
+          <p class="empty">Загружаю публикации...</p>
+        </div>
+      </div>
+
+      <div class="panel details" id="details">
+        <div class="empty">
+          <div style="font-size:32px;margin-bottom:10px">💌</div>
+          Выбери публикацию в очереди, чтобы посмотреть её текст,
+          результаты проверок и принять решение.
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Архив -->
+    <section class="panel archive-panel">
+      <details class="archive-collapse">
+        <summary class="archive-summary">
+          <div class="panel-header">
+            <div>
+              <h2>Архив</h2>
+              <div class="panel-subtitle">
+                Архив черновиков и публикаций
+              </div>
+            </div>
+            <span class="count" id="archiveCount">0</span>
+          </div>
+        </summary>
+
+      <div class="archive-filters">
+
+        <div class="archive-filter">
+          <label for="archiveTypeFilter">Тип записи</label>
+          <select id="archiveTypeFilter" onchange="filterArchive()">
+            <option value="all">Все записи</option>
+            <option value="draft">Черновики</option>
+            <option value="approval">Публикации</option>
+          </select>
+        </div>
+
+        <div class="archive-filter">
+          <label for="archivePlatformFilter">Площадка</label>
+          <select id="archivePlatformFilter" onchange="filterArchive()">
+            <option value="all">Все площадки</option>
+            <option value="vk">ВКонтакте</option>
+            <option value="ok">Одноклассники</option>
+            <option value="telegram">Telegram</option>
+            <option value="max">MAX</option>
+          </select>
+        </div>
+
+        <div class="archive-filter">
+          <label for="archiveDateFrom">Дата от</label>
+          <input
+            type="date"
+            id="archiveDateFrom"
+            onchange="filterArchive()"
+          >
+        </div>
+
+        <div class="archive-filter">
+          <label for="archiveDateTo">Дата до</label>
+          <input
+            type="date"
+            id="archiveDateTo"
+            onchange="filterArchive()"
+          >
+        </div>
+
+        <button
+          type="button"
+          class="archive-reset-button"
+          onclick="resetArchiveFilters()"
+        >
+          Сбросить
+        </button>
+
+      </div>
+
+      <div id="archiveList" class="archive-list">
+        <div class="empty-state">
+          Загрузка архива...
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- Визуалы одобренных публикаций -->
+  <section class="panel visual-panel">
+    <details class="archive-collapse">
+      <summary class="archive-summary">
+        <div class="panel-header">
+          <div>
+            <h2>Визуалы</h2>
+            <div class="panel-subtitle">
+              Изображения для одобренных публикаций
+            </div>
+          </div>
+          <span class="count" id="visualQueueCount">0</span>
+        </div>
+      </summary>
+
+      <div class="visual-stats">
+        <div class="visual-stat">
+          <span id="visualPendingCount">0</span>
+          <small>Ожидают</small>
+        </div>
+        <div class="visual-stat">
+          <span id="visualProcessingCount">0</span>
+          <small>В работе</small>
+        </div>
+        <div class="visual-stat">
+          <span id="visualCompletedCount">0</span>
+          <small>Готовы</small>
+        </div>
+        <div class="visual-stat">
+          <span id="visualFailedCount">0</span>
+          <small>Ошибки</small>
+        </div>
+      </div>
+
+      <div class="list-content" id="visualQueue">
+        <p class="empty">Загрузка визуальных задач...</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- История запусков и ошибки -->
+
+    <section class="bottom-grid">
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>История запусков</h2>
+            <div class="panel-subtitle">Работа автоматизированных процессов</div>
+          </div>
+          <button class="refresh" onclick="loadDashboard()">↻ Обновить</button>
+        </div>
+        <div class="list-content" id="runs">
+          <p class="empty">Загрузка истории...</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Ошибки и предупреждения</h2>
+            <div class="panel-subtitle">Проблемы, требующие внимания</div>
+          </div>
+          <span class="count" id="errorsCount">0</span>
+
+        </div>
+
+        <div class="retry-controls" id="retryControls" hidden>
+          <button
+            type="button"
+            class="retry-button"
+            id="retryFailedButton"
+            onclick="startRetryRun()"
+          >
+            ↻ Доделать неудавшееся
+          </button>
+
+          <div
+            class="retry-status"
+            id="retryStatus"
+            aria-live="polite"
+          ></div>
+        </div>
+
+        <div class="list-content" id="errors">
+          <p class="empty">Проверяю ошибки...</p>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    let queue = [];
+    let selectedId = null;
+    let currentFilter = "all";
+
+    const labels = {
+      pending: "Ожидает проверки",
+      approved: "Одобрено",
+      rejected: "Отклонено",
+      revision_requested: "Запрошены правки"
+    };
+
+    const platformNames = {
+      vk: "ВКонтакте",
+      ok: "Одноклассники",
+      telegram: "Telegram",
+      max: "MAX"
+    };
+
+    const runStatusNames = {
+      completed: "Завершён",
+      completed_with_errors: "Завершён с ошибками",
+      failed: "Неудачно",
+      running: "Выполняется"
+    };
+
+    const stageNames = {
+      "calendar-researcher": "Исследование календаря",
+      "content-planner": "Планирование контента",
+      "create-posts": "Создание публикаций"
+    };
+
+    let dailyPollingTimer = null;
+    let previousDailyActive = false;
+
+    let retryPollingTimer = null;
+    let previousRetryActive = false;
+
+    function stageName(name) {
+      return stageNames[name] || name || "Подготовка процесса";
+    }
+
+
+    // Получение текущего состояния ежедневного процесса
+    async function loadRunStatus() {
+      const response = await fetch("/api/run-status");
+
+      if (!response.ok) {
+        throw new Error("Не удалось получить состояние процесса");
+      }
+
+      const data = await response.json();
+
+      const status = document.getElementById("dailyStatus");
+      const button = document.getElementById("startDailyButton");
+      const output = document.getElementById("dailyOutput");
+
+      previousDailyActive = data.active;
+
+      button.disabled = data.active || previousRetryActive;
+
+      button.textContent = data.active
+        ? "⏳ Процесс выполняется..."
+        : "▶ Запустить ежедневный процесс";
+
+      if (data.active) {
+        const stage = data.currentStage;
+
+        status.innerHTML = `
+          <span class="badge running">Выполняется</span>
+          <div class="daily-stage">
+            ${escapeHtml(
+              stage
+                ? stageName(stage.name)
+                : "Запуск и подготовка..."
+            )}
+          </div>
+          <div class="meta">
+            Начало: ${escapeHtml(formatDate(data.startedAt))}
+          </div>
+        `;
+      } else if (data.error) {
+        status.innerHTML = `
+          <span class="badge failed">Ошибка запуска</span>
+          <div class="daily-stage">
+            ${escapeHtml(data.error)}
+          </div>
+        `;
+      } else if (data.finishedAt) {
+        const successful = data.exitCode === 0;
+
+        status.innerHTML = `
+          <span class="badge ${successful ? "completed" : "failed"}">
+            ${successful ? "Процесс завершён" : "Процесс завершился с ошибкой"}
+          </span>
+          <div class="meta">
+            Завершение: ${escapeHtml(formatDate(data.finishedAt))}
+            · Код выхода: ${escapeHtml(data.exitCode)}
+          </div>
+        `;
+      } else {
+        status.innerHTML = `
+          <span class="badge">Ожидает запуска</span>
+          <div class="meta">Ежедневный процесс ещё не запускался из панели.</div>
+        `;
+      }
+
+      const outputText = (data.output || [])
+        .map(item => {
+          const prefix = item.source === "stderr" ? "[ОШИБКА]" : "[ЛОГ]";
+          return `${prefix} ${item.text}`;
+        })
+        .join("");
+
+      if (outputText) {
+        output.textContent = outputText;
+        output.classList.add("visible");
+        output.scrollTop = output.scrollHeight;
+      } else {
+        output.textContent = "";
+        output.classList.remove("visible");
+      }
+
+      // Когда процесс завершился, обновляем историю и статистику
+      if (previousDailyActive && !data.active) {
+        await loadDashboard();
+
+        if (dailyPollingTimer) {
+          clearInterval(dailyPollingTimer);
+          dailyPollingTimer = null;
+        }
+      }
+
+      return data;
+    }
+
+    // Получение состояния повторной обработки
+    async function loadRetryStatus() {
+      const response = await fetch("/api/retry-status");
+
+      if (!response.ok) {
+        throw new Error("Не удалось получить состояние повторной обработки");
+      }
+
+      const data = await response.json();
+
+      const button = document.getElementById("retryFailedButton");
+      const status = document.getElementById("retryStatus");
+
+      const wasActive = previousRetryActive;
+      previousRetryActive = data.active;
+
+      button.disabled = data.active || previousDailyActive;
+
+      const dailyButton = document.getElementById("startDailyButton");
+
+      dailyButton.disabled = data.active || previousDailyActive;
+
+      dailyButton.textContent = previousDailyActive
+        ? "⏳ Процесс выполняется..."
+        : data.active
+          ? "⏳ Повторная обработка выполняется..."
+          : "▶ Запустить ежедневный процесс";
+
+      button.textContent = data.active
+        ? "⏳ Повторная обработка выполняется..."
+        : "↻ Доделать неудавшееся";
+
+      if (data.active) {
+        const outputText = (data.output || [])
+          .map(item => item.text)
+          .join("");
+
+        status.textContent =
+          `Обрабатывается отчёт за ${data.date || "неизвестную дату"}. ` +
+          `Задач: ${data.total || 0}.\n\n` +
+          outputText.slice(-1500);
+
+        status.classList.add("visible");
+      } else if (data.error) {
+        status.textContent = `Ошибка запуска: ${data.error}`;
+        status.classList.add("visible");
+      } else if (data.finishedAt) {
+        status.textContent = data.exitCode === 0
+          ? "✓ Повторная обработка завершена. Обновляю данные..."
+          : `Повторная обработка завершилась с ошибкой. Код: ${data.exitCode}`;
+
+        status.classList.add("visible");
+      } else {
+        status.textContent = "";
+        status.classList.remove("visible");
+      }
+
+      if (wasActive && !data.active) {
+        if (retryPollingTimer) {
+          clearInterval(retryPollingTimer);
+          retryPollingTimer = null;
+        }
+
+        await loadDashboard();
+      }
+
+      return data;
+    }
+
+
+    // Повторная обработка неудавшихся публикаций
+    async function startRetryRun() {
+      const button = document.getElementById("retryFailedButton");
+      const status = document.getElementById("retryStatus");
+
+      if (button.disabled) return;
+
+      const confirmed = confirm(
+        "Запустить повторную обработку неудавшихся публикаций?\n\n" +
+        "Агент повторно обработает задачи со статусом error " +
+        "за последнюю дату, в которой обнаружены ошибки.\n\n" +
+        "Уже подготовленные публикации и очередь согласования не затрагиваются."
+      );
+
+      if (!confirmed) return;
+
+      button.disabled = true;
+      button.textContent = "⏳ Запускаю повторную обработку...";
+
+      status.textContent = "Подготавливаю повторный запуск...";
+      status.classList.add("visible");
+
+      try {
+        const response = await fetch("/api/retry-failed", {
+          method: "POST"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          const messages = {
+            daily_running: "Сейчас выполняется ежедневный процесс.",
+            already_running: "Повторная обработка уже запущена.",
+            no_failed_posts: "Не найдено неудавшихся публикаций."
+          };
+
+          throw new Error(
+            messages[result.reason] ||
+            result.error ||
+            "Не удалось запустить повторную обработку."
+          );
+        }
+
+        previousRetryActive = true;
+
+        await loadRetryStatus();
+
+        if (!retryPollingTimer) {
+          retryPollingTimer = setInterval(() => {
+            loadRetryStatus().catch(error => {
+              console.error(
+                "Ошибка обновления состояния повтора:",
+                error
+              );
+            });
+          }, 2000);
+        }
+
+      } catch (error) {
+        status.textContent = `Не удалось запустить обработку: ${error.message}`;
+        status.classList.add("visible");
+
+        button.disabled = previousDailyActive;
+        button.textContent = "↻ Доделать неудавшееся";
+      }
+    }
+
+
+    // Запуск ежедневного процесса по нажатию кнопки
+    async function startDailyRun() {
+      const button = document.getElementById("startDailyButton");
+
+      if (button.disabled) return;
+
+      const confirmed = confirm(
+        "Запустить ежедневный процесс SMM-агента?\n\n" +
+        "Агент выполнит исследование календаря, " +
+        "составит план и подготовит публикации."
+      );
+
+      if (!confirmed) return;
+
+      button.disabled = true;
+      button.textContent = "⏳ Запускаю...";
+
+      try {
+        const response = await fetch("/api/run-daily", {
+          method: "POST"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          const messages = {
+            already_running: "Ежедневный процесс уже выполняется.",
+            retry_running: "Сейчас выполняется повторная обработка публикаций."
+          };
+
+          throw new Error(
+            messages[result.reason] ||
+            result.error ||
+            "Не удалось запустить процесс."
+          );
+        }
+
+        previousDailyActive = true;
+
+        await loadRunStatus();
+
+        if (!dailyPollingTimer) {
+          dailyPollingTimer = setInterval(() => {
+            loadRunStatus().catch(error => {
+              console.error("Ошибка обновления состояния:", error);
+            });
+          }, 2000);
+        }
+
+      } catch (error) {
+        alert(error.message);
+        button.disabled = false;
+        button.textContent = "▶ Запустить ежедневный процесс";
+      }
+    }
+    
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
+
+    function formatDate(value) {
+      if (!value) return "Дата не указана";
+
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return escapeHtml(value);
+
+      return date.toLocaleString("ru-RU", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function formatDuration(ms) {
+      if (ms == null) return "";
+
+      if (ms < 1000) return `${ms} мс`;
+
+      const seconds = Math.round(ms / 1000);
+
+      if (seconds < 60) return `${seconds} сек.`;
+
+      const minutes = Math.floor(seconds / 60);
+      const remainingSeconds = seconds % 60;
+
+      return `${minutes} мин. ${remainingSeconds} сек.`;
+    }
+
+    function platformName(platform) {
+      return platformNames[platform] || platform || "Площадка не указана";
+    }
+
+    function setConnection(connected) {
+      const element = document.getElementById("connection");
+
+      element.classList.toggle("offline", !connected);
+      element.innerHTML = `
+        <span class="connection-dot"></span>
+        ${connected ? "Сервер подключён" : "Нет соединения"}
+      `;
+    }
+
+    // Загрузка всех данных панели
+    async function loadDashboard() {
+      const results = await Promise.allSettled([
+        loadQueue(),
+        loadDrafts(),
+        loadArchive(),
+        loadOverview(),
+        loadRuns(),
+        loadErrors(),
+        loadVisualQueue()
+      ]);
+
+      const hasConnection = results.some(result => result.status === "fulfilled");
+
+      setConnection(hasConnection);
+    }
+
+    // Очередь публикаций
+    async function loadQueue() {
+      const response = await fetch("/api/queue");
+
+      if (!response.ok) {
+        throw new Error("Не удалось загрузить очередь публикаций");
+      }
+
+      queue = await response.json();
+
+      document.getElementById("total").textContent = queue.length;
+      document.getElementById("pending").textContent =
+        queue.filter(item => item.status === "pending").length;
+      document.getElementById("approved").textContent =
+        queue.filter(item => item.status === "approved").length;
+
+      document.getElementById("queueCount").textContent = queue.length;
+
+      renderQueue();
+
+      if (selectedId && queue.some(item => item.approvalId === selectedId)) {
+        await openPublication(selectedId);
+      }
+    }
+
+    // Загрузка черновиков на ручной проверке
+    async function loadDrafts() {
+      const response = await fetch("/api/drafts");
+
+      if (!response.ok) {
+        throw new Error("Не удалось загрузить черновики");
+      }
+
+      const data = await response.json();
+      const drafts = data.drafts || [];
+
+      document.getElementById("draftsCount").textContent = drafts.length;
+
+      const container = document.getElementById("manualReviewDrafts");
+
+      if (!drafts.length) {
+        container.innerHTML = `
+          <div class="manual-review-empty">
+            Черновиков на ручной проверке пока нет.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = drafts.map((item, index) => `
+        <article class="manual-review-card">
+          <h3>${escapeHtml(item.occasionTitle)}</h3>
+
+          <div class="manual-review-meta">
+            <span>${escapeHtml(item.date ? new Date(item.date + "T12:00:00").toLocaleDateString("ru-RU") : "Дата не указана")}</span>
+            <span>${escapeHtml(item.platform?.toUpperCase())}</span>
+            <span>Требуется ручная проверка</span>
+          </div>
+
+          <div class="manual-review-reason">
+            ${escapeHtml((item.reasons || []).join("; ") || "Причина не указана")}
+          </div>
+
+      ${item.factCheckReport ? `
+        <div class="fact-check-details">
+          <h4>Результаты проверки фактов</h4>
+
+          <div class="fact-check-counts">
+            <span>Подтверждено: ${item.factCheckReport.counts?.supported ?? 0}</span>
+            <span>Не подтверждено: ${item.factCheckReport.counts?.unsupported ?? 0}</span>
+            <span>Противоречия: ${item.factCheckReport.counts?.contradictory ?? 0}</span>
+          </div>
+
+          ${(item.factCheckReport.claims || []).map(claim => {
+            const statusLabels = {
+              supported: "Подтверждено",
+              unsupported: "Не подтверждено",
+              contradictory: "Противоречие"
+            };
+
+            return `
+              <div class="fact-check-claim fact-check-${escapeHtml(claim.status || "unknown")}">
+                <div class="fact-check-claim-status">
+                  ${escapeHtml(statusLabels[claim.status] || claim.status)}
+                </div>
+
+                <div class="fact-check-claim-text">
+                  ${escapeHtml(claim.claim || "")}
+                </div>
+
+                ${claim.evidence ? `
+                  <div class="fact-check-evidence">
+                    <strong>Фрагмент источника:</strong>
+                    ${escapeHtml(claim.evidence)}
+                  </div>
+                ` : ""}
+
+                ${claim.explanation ? `
+                  <div class="fact-check-explanation">
+                    ${escapeHtml(claim.explanation)}
+                  </div>
+                ` : ""}
+              </div>
+            `;
+          }).join("")}
+
+          ${(item.factCheckReport.sources || []).length ? `
+            <div class="fact-check-sources">
+              <strong>Источники фактчекера:</strong>
+              ${(item.factCheckReport.sources || []).map(source => `
+                <div>
+                  <a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">
+                    ${escapeHtml(source.title || source.url)}
+                  </a>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+        </div>
+      ` : item.factChecker?.status === "not_checked_no_sources" ? `
+        <div class="fact-check-details">
+          Проверка фактов не выполнена: отсутствуют источники.
+        </div>
+      ` : ""}
+
+
+          <details>
+            <summary>Посмотреть черновик</summary>
+            <div class="draft-content">${formatPost(item.draft || "Текст черновика не найден")}</div>
+          </details>
+
+          <div class="manual-review-actions">
+            <button
+              class="manual-approve-button"
+              onclick="manuallyApproveDraft('${escapeHtml(item.date)}', '${escapeHtml(item.occasionId)}', '${escapeHtml(item.platform)}')"
+            >
+              ✓ Проверено вручную — передать на согласование
+            </button>
+
+            <button
+              class="archive-button"
+              onclick="archiveRecord('draft', {
+                date: '${escapeHtml(item.date)}',
+                occasionId: '${escapeHtml(item.occasionId)}',
+                platform: '${escapeHtml(item.platform)}'
+              })"
+            >
+              В архив
+            </button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    // Данные архива для локальной фильтрации
+    let archiveRecords = [];
+
+    // Загрузка архива
+    async function loadArchive() {
+      const response = await fetch("/api/archive");
+
+      if (!response.ok) {
+        throw new Error("Не удалось загрузить архив");
+      }
+
+      const data = await response.json();
+      archiveRecords = [
+        ...(data.drafts || []),
+        ...(data.approvals || [])
+      ];
+
+      document.getElementById("archiveCount").textContent = archiveRecords.length;
+      renderArchive(archiveRecords);
+    }
+
+    // Отрисовка карточек архива
+    function renderArchive(records) {
+
+      const container = document.getElementById("archiveList");
+      document.getElementById("archiveCount").textContent = records.length;
+      if (!records.length) {
+        container.innerHTML = `
+          <div class="manual-review-empty">
+            ${archiveRecords.length
+              ? "По выбранным фильтрам ничего не найдено."
+              : "Архив пока пуст."}
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = records.map(item => `
+        <article class="archive-card">
+          <h3>${escapeHtml(item.occasionTitle || "Без названия")}</h3>
+
+          <div class="archive-meta">
+            <span>${escapeHtml(item.date || "")}</span>
+            <span>${escapeHtml(item.platform?.toUpperCase() || "")}</span>
+            <span>${item.type === "draft" ? "Черновик" : "Публикация"}</span>
+            <span>Статус: ${escapeHtml(item.status || "не указан")}</span>
+          </div>
+
+          <details class="archive-details">
+            <summary>Посмотреть содержимое и проверки</summary>
+
+            <div class="archive-content">
+              <h4>Текст публикации</h4>
+              <div class="draft-content">${formatPost(item.draft || "Текст не найден")}</div>
+
+              ${item.editor ? `
+                <div class="archive-check">
+                  <h4>Редакторская проверка</h4>
+                  <p>Статус: ${escapeHtml(item.editor.status || "не указан")}</p>
+                  <p>Оценка: ${escapeHtml(item.editor.score ?? "не указана")}</p>
+                  ${(item.editor.issues || []).length ? `
+                    <ul>
+                      ${item.editor.issues.map(issue => `<li>${escapeHtml(issue)}</li>`).join("")}
+                    </ul>
+                  ` : "<p>Замечаний нет.</p>"}
+                </div>
+              ` : ""}
+
+              <div class="archive-check">
+                <h4>Фактологическая проверка</h4>
+                <p>Статус: ${escapeHtml(item.factChecker?.status || "не проверено")}</p>
+                ${item.factChecker?.counts ? `
+                  <p>
+                    Подтверждено: ${item.factChecker.counts.supported ?? 0};
+                    не подтверждено: ${item.factChecker.counts.unsupported ?? 0};
+                    противоречия: ${item.factChecker.counts.contradictory ?? 0}
+                  </p>
+                ` : ""}
+              </div>
+
+              ${(item.sources || []).length ? `
+                <div class="archive-check">
+                  <h4>Источники</h4>
+                  <ul>
+                    ${item.sources.map(source => `
+                      <li>
+                        <a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">
+                          ${escapeHtml(source.title || source.url)}
+                        </a>
+                      </li>
+                    `).join("")}
+                  </ul>
+                </div>
+              ` : "<p>Источники не указаны.</p>"}
+            </div>
+          </details>
+
+          <div class="archive-actions">
+            <button
+              class="restore-button"
+              onclick="restoreRecord('${escapeHtml(item.type)}', {
+                ${item.type === "draft"
+                  ? `date: '${escapeHtml(item.date)}',
+                     occasionId: '${escapeHtml(item.occasionId)}',
+                     platform: '${escapeHtml(item.platform)}'`
+                  : `approvalId: '${escapeHtml(item.approvalId)}'`}
+              })"
+            >
+              ↩ Восстановить
+            </button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    // Фильтрация архива
+    function filterArchive() {
+      const type = document.getElementById("archiveTypeFilter").value;
+      const platform = document.getElementById("archivePlatformFilter").value;
+      const dateFrom = document.getElementById("archiveDateFrom").value;
+      const dateTo = document.getElementById("archiveDateTo").value;
+
+      const filteredRecords = archiveRecords.filter(item => {
+        if (type !== "all" && item.type !== type) {
+          return false;
+        }
+
+        if (platform !== "all" && item.platform !== platform) {
+          return false;
+        }
+
+        if (dateFrom && item.date < dateFrom) {
+          return false;
+        }
+
+        if (dateTo && item.date > dateTo) {
+          return false;
+        }
+
+        return true;
+      });
+
+      renderArchive(filteredRecords);
+    }
+
+    // Сброс фильтров архива
+    function resetArchiveFilters() {
+      document.getElementById("archiveTypeFilter").value = "all";
+      document.getElementById("archivePlatformFilter").value = "all";
+      document.getElementById("archiveDateFrom").value = "";
+      document.getElementById("archiveDateTo").value = "";
+
+      renderArchive(archiveRecords);
+    }
+
+    async function manuallyApproveDraft(date, occasionId, platform) {
+      const confirmed = confirm(
+        "Ты проверила текст и источники и хочешь передать этот черновик в обычную очередь согласования?"
+      );
+
+      if (!confirmed) return;
+
+      try {
+        const response = await fetch("/api/manual-approve", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            date,
+            occasionId,
+            platform,
+            note: "Подтверждено вручную через панель SMM"
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Не удалось передать черновик");
+        }
+
+        alert("Черновик передан в очередь согласования!");
+
+        await Promise.all([
+          loadDrafts(),
+          loadQueue(),
+          loadOverview()
+        ]);
+
+      } catch (error) {
+        alert("Ошибка: " + error.message);
+      }
+    }
+
+    // Архивирование и восстановление записей
+    async function archiveRecord(type, data) {
+      const confirmed = confirm(
+        "Переместить эту запись в архив?"
+      );
+
+      if (!confirmed) return;
+
+      try {
+        const response = await fetch("/api/archive", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            type,
+            action: "archive",
+            ...data
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || "Не удалось переместить запись в архив");
+        }
+
+        alert("Запись перемещена в архив.");
+
+        await Promise.all([
+          loadDrafts(),
+          loadQueue(),
+          loadOverview()
+        ]);
+
+      } catch (error) {
+        alert("Ошибка архивирования: " + error.message);
+      }
+    }
+
+    // Восстановление записи из архива
+    async function restoreRecord(type, data) {
+      const confirmed = confirm(
+        "Восстановить эту запись и вернуть её в активную работу?"
+      );
+
+      if (!confirmed) return;
+
+      try {
+        const response = await fetch("/api/archive", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            type,
+            action: "restore",
+            ...data
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || "Не удалось восстановить запись");
+        }
+
+        alert("Запись восстановлена.");
+
+        await Promise.all([
+          loadArchive(),
+          loadDrafts(),
+          loadQueue(),
+          loadOverview()
+        ]);
+
+      } catch (error) {
+        alert("Ошибка восстановления: " + error.message);
+      }
+    }
+
+    // Общая статистика запусков и ошибок
+    async function loadOverview() {
+      const response = await fetch("/api/overview");
+
+      if (!response.ok) {
+        throw new Error("Не удалось загрузить статистику");
+      }
+
+      const data = await response.json();
+
+      document.getElementById("runsTotal").textContent =
+        data.runs?.total ?? "—";
+
+      document.getElementById("runsFailed").textContent =
+        data.runs?.failed ?? "—";
+
+      document.getElementById("errorsTotal").textContent =
+        data.errors?.total ?? "—";
+    }
+
+    // Отображение очереди
+    function renderQueue() {
+      const container = document.getElementById("queue");
+
+      const filtered = currentFilter === "all"
+        ? queue
+        : queue.filter(item => item.status === currentFilter);
+
+      if (!filtered.length) {
+        container.innerHTML = `
+          <p class="empty">
+            ${queue.length
+              ? "В этой категории пока нет публикаций."
+              : "Публикаций пока нет."}
+          </p>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => `
+        <article
+          class="publication ${selectedId === item.approvalId ? "active" : ""}"
+          data-id="${escapeHtml(item.approvalId)}"
+        >
+          <h3>${escapeHtml(item.occasionTitle)}</h3>
+
+          <div class="publication-bottom">
+            <span class="meta">
+              ${escapeHtml(item.date)} · ${escapeHtml(platformName(item.platform))}
+            </span>
+
+            <span class="badge ${escapeHtml(item.status)}">
+              ${escapeHtml(labels[item.status] || item.status)}
+            </span>
+          </div>
+        </article>
+      `).join("");
+
+      container.querySelectorAll(".publication").forEach(element => {
+        element.addEventListener("click", () => {
+          openPublication(element.dataset.id);
+        });
+      });
+    }
+
+    // Фильтры очереди
+    document.querySelectorAll(".filter").forEach(button => {
+      button.addEventListener("click", () => {
+        currentFilter = button.dataset.filter;
+
+        document.querySelectorAll(".filter").forEach(item => {
+          item.classList.toggle("active", item === button);
+        });
+
+        renderQueue();
+      });
+    });
+
+    // Открытие публикации
+    async function openPublication(id) {
+      selectedId = id;
+      renderQueue();
+
+      const container = document.getElementById("details");
+
+      container.innerHTML = '<p class="empty">Загружаю публикацию...</p>';
+
+      try {
+        const response = await fetch(
+          "/api/approval/" + encodeURIComponent(id)
+        );
+
+        if (!response.ok) {
+          throw new Error("Не удалось открыть публикацию");
+        }
+
+        const data = await response.json();
+        const item = data.approval;
+
+        if (!item) {
+          throw new Error("Данные публикации не найдены");
+        }
+
+        const editor = item.editor || {};
+        const facts = item.factChecker || {};
+
+        const isFinal = ["approved", "rejected"].includes(item.status);
+
+        const sources = (item.sources || []).map(source => `
+          <a
+            class="source"
+            href="${escapeHtml(source.url)}"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ↗ ${escapeHtml(source.title || source.url)}
+          </a>
+        `).join("");
+
+        container.innerHTML = `
+          <div class="details-content">
+
+            <h2 class="details-title">
+              ${escapeHtml(item.occasionTitle)}
+            </h2>
+
+            <div class="details-meta">
+              <span class="meta">${escapeHtml(item.date)}</span>
+              <span class="meta">·</span>
+              <span class="meta">${escapeHtml(platformName(item.platform))}</span>
+              <span class="badge ${escapeHtml(item.status)}">
+                ${escapeHtml(labels[item.status] || item.status)}
+              </span>
+            </div>
+
+            <h3 class="section-label">Результаты проверок</h3>
+
+            <div class="checks">
+              <div class="check">
+                <span>Редактор</span>
+                <strong>
+                  ${escapeHtml(editor.status || "Нет данных")}
+                  · ${editor.score ?? "—"}/10
+                </strong>
+              </div>
+
+              <div class="check">
+                <span>Проверка фактов</span>
+                <strong>
+                  ${escapeHtml(facts.status || "Не проводилась")}
+                </strong>
+              </div>
+
+              <div class="check">
+                <span>Подтверждено фактов</span>
+                <strong>${facts.counts?.supported ?? "—"}</strong>
+              </div>
+
+              <div class="check">
+                <span>Не подтверждено / противоречит</span>
+                <strong>
+                  ${(facts.counts?.unsupported ?? 0) +
+                    (facts.counts?.contradictory ?? 0)}
+                </strong>
+              </div>
+            </div>
+
+            <h3 class="section-label">Текст публикации</h3>
+
+            <div class="post-text">
+              ${formatPost(data.draft || "Текст не найден")}
+            </div>
+
+            <h3 class="section-label">Источники</h3>
+
+            <div class="sources">
+              ${sources || '<p class="meta">Источники не указаны.</p>'}
+            </div>
+
+            ${item.decisionNote ? `
+              <div class="decision">
+                <div class="meta">Последний комментарий</div>
+                <p>${escapeHtml(item.decisionNote)}</p>
+              </div>
+            ` : ""}
+
+            ${isFinal ? `
+              <div class="decision">
+                <span class="badge ${escapeHtml(item.status)}">
+                  Публикация уже получила окончательное решение
+                </span>
+              </div>
+            ` : `
+              <div class="decision">
+                <h3 class="section-label" style="margin-top:0">
+                  Решение по публикации
+                </h3>
+
+                <textarea
+                  id="note"
+                  placeholder="Комментарий или пожелания к доработке..."
+                ></textarea>
+
+                <div class="actions">
+                  <button
+                    class="action-btn approve"
+                    onclick="makeDecision('approved')"
+                  >
+                    ✓ Одобрить
+                  </button>
+
+                  <button
+                    class="action-btn revision"
+                    onclick="makeDecision('revision_requested')"
+                  >
+                    ↻ На доработку
+                  </button>
+
+                  <button
+                    class="action-btn reject"
+                    onclick="makeDecision('rejected')"
+                  >
+                    ✕ Отклонить
+                  </button>
+                </div>
+              </div>
+            `}
+
+            <div class="decision">
+              <button
+                class="archive-button"
+                onclick="archiveRecord('approval', {
+                  approvalId: '${escapeHtml(item.approvalId)}'
+                })"
+              >
+                В архив
+              </button>
+            </div>
+
+          </div>
+        `;
+
+      } catch (error) {
+        container.innerHTML = `
+          <p class="error">${escapeHtml(error.message)}</p>
+        `;
+      }
+    }
+
+    // Согласование публикации
+    async function makeDecision(status) {
+      if (!selectedId) return;
+
+      const confirmations = {
+        approved: "Одобрить публикацию?",
+        revision_requested: "Отправить публикацию на доработку?",
+        rejected: "Отклонить публикацию?"
+      };
+
+      if (!confirm(confirmations[status])) return;
+
+      const note = document.getElementById("note")?.value || "";
+
+      const buttons = document.querySelectorAll(".action-btn");
+      buttons.forEach(button => button.disabled = true);
+
+      try {
+        const response = await fetch("/api/decision", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            approvalId: selectedId,
+            status,
+            note
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || "Ошибка сохранения решения");
+        }
+
+        await loadDashboard();
+        await openPublication(selectedId);
+
+      } catch (error) {
+        alert(error.message);
+        buttons.forEach(button => button.disabled = false);
+      }
+    }
+
+    // Форматирование текста публикации
+    function formatPost(value) {
+      const lines = escapeHtml(value).split(/\r?\n/);
+      const result = [];
+      let listType = null;
+
+      function closeList() {
+        if (listType) {
+          result.push(`</${listType}>`);
+          listType = null;
+        }
+      }
+
+      function inlineFormat(text) {
+        return text
+          .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+          .replace(/__(.+?)__/g, "<strong>$1</strong>")
+          .replace(/\*(.+?)\*/g, "<em>$1</em>")
+          .replace(/_(.+?)_/g, "<em>$1</em>");
+      }
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+
+        if (!trimmed) {
+          closeList();
+          continue;
+        }
+
+        const heading = trimmed.match(/^(#{1,3})\s+(.+)$/);
+
+        if (heading) {
+          closeList();
+          const level = heading[1].length;
+
+          result.push(
+            `<h${level}>${inlineFormat(heading[2])}</h${level}>`
+          );
+
+          continue;
+        }
+
+        if (/^[-*]\s+/.test(trimmed)) {
+          if (listType !== "ul") {
+            closeList();
+            result.push("<ul>");
+            listType = "ul";
+          }
+
+          result.push(
+            `<li>${inlineFormat(trimmed.replace(/^[-*]\s+/, ""))}</li>`
+          );
+
+          continue;
+        }
+
+        if (/^\d+[.)]\s+/.test(trimmed)) {
+          if (listType !== "ol") {
+            closeList();
+            result.push("<ol>");
+            listType = "ol";
+          }
+
+          result.push(
+            `<li>${inlineFormat(trimmed.replace(/^\d+[.)]\s+/, ""))}</li>`
+          );
+
+          continue;
+        }
+
+        closeList();
+        result.push(`<p>${inlineFormat(trimmed)}</p>`);
+      }
+
+      closeList();
+
+      return result.join("");
+    }
+
+    // История запусков
+    async function loadRuns() {
+      const response = await fetch("/api/runs");
+
+      if (!response.ok) {
+        throw new Error("Не удалось загрузить историю запусков");
+      }
+
+      const data = await response.json();
+      const runs = data.runs || [];
+      const container = document.getElementById("runs");
+
+      if (!runs.length) {
+        container.innerHTML = `
+          <p class="empty">Запусков пока нет.</p>
+        `;
+        return;
+      }
+
+      container.innerHTML = runs.map(run => {
+        const statusName =
+          runStatusNames[run.status] || run.status || "Неизвестно";
+
+        const stages = (run.stages || []).length;
+
+        return `
+          <article class="run-item">
+            <div class="item-heading">
+              <h3>${escapeHtml(run.metadata?.description || run.type || "Запуск агента")}</h3>
+
+              <span class="badge ${escapeHtml(run.status)}">
+                ${escapeHtml(statusName)}
+              </span>
+            </div>
+
+            <div class="run-meta">
+              ${escapeHtml(formatDate(run.startedAt))}
+              ${run.durationMs != null
+                ? ` · ${escapeHtml(formatDuration(run.durationMs))}`
+                : ""}
+              ${stages ? ` · Этапов: ${stages}` : ""}
+            </div>
+
+            ${run.error ? `
+              <div class="run-meta" style="color:#ad4c59">
+                ${escapeHtml(
+                  typeof run.error === "string"
+                    ? run.error
+                    : run.error.message || JSON.stringify(run.error)
+                )}
+              </div>
+            ` : ""}
+          </article>
+        `;
+      }).join("");
+    }
+
+    // Список ошибок и управление повторной обработкой
+    async function loadErrors() {
+      const response = await fetch("/api/errors");
+
+      if (!response.ok) {
+        throw new Error("Не удалось загрузить ошибки");
+      }
+
+      const data = await response.json();
+      const errors = data.errors || [];
+
+      document.getElementById("errorsCount").textContent =
+        data.total ?? errors.length;
+
+      const publicationErrors = errors.filter(error =>
+        error.source === "publication" && error.date
+      );
+
+      const retryControls = document.getElementById("retryControls");
+      const retryButton = document.getElementById("retryFailedButton");
+
+      retryControls.hidden = publicationErrors.length === 0;
+      retryButton.disabled =
+        previousDailyActive || previousRetryActive;
+
+      const container = document.getElementById("errors");
+
+      if (!errors.length) {
+        container.innerHTML = `
+          <p class="empty">
+            <span style="font-size:25px">✓</span><br>
+            Ошибок нет. Все проверенные процессы работают штатно.
+          </p>
+        `;
+        return;
+      }
+
+      container.innerHTML = errors.map(error => {
+        const title =
+          error.message ||
+          error.error ||
+          error.stage ||
+          error.type ||
+          "Обнаружена ошибка";
+
+        const description = [
+          error.occasionTitle,
+          error.platform ? platformName(error.platform) : "",
+          error.date,
+          error.file
+        ].filter(Boolean).join(" · ");
+
+        return `
+          <article class="error-item">
+            <div class="item-heading">
+              <h3>${escapeHtml(title)}</h3>
+              <span class="badge failed">Ошибка</span>
+            </div>
+
+            ${description ? `
+              <div class="run-meta">${escapeHtml(description)}</div>
+            ` : ""}
+          </article>
+        `;
+      }).join("");
+    }
+
+    // Загрузка очереди визуальных задач
+    async function loadVisualQueue() {
+      const response = await fetch("/api/visual-queue");
+
+      if (!response.ok) {
+        throw new Error("Не удалось загрузить визуальную очередь");
+      }
+
+      const tasks = await response.json();
+
+      const counts = {
+        pending: 0,
+        processing: 0,
+        completed: 0,
+        failed: 0
+      };
+
+      tasks.forEach(task => {
+        if (Object.hasOwn(counts, task.status)) {
+          counts[task.status]++;
+        }
+      });
+
+      document.getElementById("visualQueueCount").textContent =
+        tasks.length;
+
+      document.getElementById("visualPendingCount").textContent =
+        counts.pending;
+
+      document.getElementById("visualProcessingCount").textContent =
+        counts.processing;
+
+      document.getElementById("visualCompletedCount").textContent =
+        counts.completed;
+
+      document.getElementById("visualFailedCount").textContent =
+        counts.failed;
+
+      const container = document.getElementById("visualQueue");
+
+      if (!tasks.length) {
+        container.innerHTML = `
+          <p class="empty">
+            Визуальных задач пока нет.
+            Они появятся после одобрения публикаций.
+          </p>
+        `;
+        return;
+      }
+
+      const statusLabels = {
+        pending: "Ожидает",
+        processing: "В работе",
+        completed: "Готово",
+        failed: "Ошибка"
+      };
+
+      container.innerHTML = tasks.map(task => {
+        const statusLabel =
+          statusLabels[task.status] || task.status;
+
+        return `
+          <article class="visual-task">
+            <div class="item-heading">
+              <h3>${escapeHtml(task.occasionTitle || "Без названия")}</h3>
+              <span class="badge ${escapeHtml(task.status)}">
+                ${escapeHtml(statusLabel)}
+              </span>
+            </div>
+
+            <div class="run-meta">
+              ${escapeHtml(task.platform || "")}
+              · ${escapeHtml(task.date || "")}
+              · Версия ${escapeHtml(String(task.version))}
+            </div>
+
+            ${task.error ? `
+              <div class="run-meta" style="color:#ad4c59">
+                ${escapeHtml(task.error)}
+              </div>
+            ` : ""}
+
+            ${task.status === "pending" ? `
+              <div class="run-meta">
+                Ожидает генерации изображения
+              </div>
+            ` : ""}
+
+            ${task.status === "processing" ? `
+              <div class="run-meta">
+                Создаётся изображение...
+              </div>
+            ` : ""}
+
+            ${task.status === "completed" && task.imageUrl ? `
+              <div style="margin-top:12px">
+                <a
+                  href="${escapeHtml(task.imageUrl)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <img
+                    src="${escapeHtml(task.imageUrl)}"
+                    alt="Визуал для публикации"
+                    loading="lazy"
+                    style="
+                      display:block;
+                      width:100%;
+                      max-width:420px;
+                      max-height:320px;
+                      object-fit:contain;
+                      border-radius:12px;
+                      border:1px solid #e5e7eb;
+                    "
+                  >
+                </a>
+              </div>
+            ` : ""}
+
+            ${task.status === "failed" ? `
+              <button
+                class="visual-retry-btn"
+                data-task-id="${escapeHtml(task.taskId)}"
+                type="button"
+              >
+                ↻ Повторить
+              </button>
+            ` : ""}
+          </article>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".visual-retry-btn").forEach(button => {
+        button.addEventListener("click", () => {
+          const taskId = button.dataset.taskId;
+
+          retryVisualTaskFromDashboard(taskId, button);
+        });
+      });
+    }
+
+    // Повторная постановка визуальной задачи в очередь
+    async function retryVisualTaskFromDashboard(taskId, button) {
+      if (button.disabled) return;
+
+      button.disabled = true;
+      button.textContent = "Отправляем...";
+
+      try {
+        const response = await fetch("/api/visual-retry", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ taskId })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || "Не удалось повторить задачу");
+        }
+
+        await loadVisualQueue();
+
+      } catch (error) {
+        alert(error.message);
+        button.disabled = false;
+        button.textContent = "↻ Повторить";
+      }
+    }
+
+    // Первоначальная загрузка
+    async function initializeDashboard() {
+      loadDashboard().catch(error => {
+        console.error("Ошибка загрузки панели:", error);
+        setConnection(false);
+      });
+
+      // Проверяем ежедневный процесс
+      try {
+        const data = await loadRunStatus();
+
+        if (data.active) {
+          previousDailyActive = true;
+
+          dailyPollingTimer = setInterval(() => {
+            loadRunStatus().catch(error => {
+              console.error(
+                "Ошибка обновления состояния:",
+                error
+              );
+            });
+          }, 2000);
+        }
+      } catch (error) {
+        console.error(
+          "Ошибка проверки ежедневного процесса:",
+          error
+        );
+      }
+
+      // Проверяем повторную обработку
+      try {
+        const data = await loadRetryStatus();
+
+        if (data.active) {
+          previousRetryActive = true;
+
+          retryPollingTimer = setInterval(() => {
+            loadRetryStatus().catch(error => {
+              console.error(
+                "Ошибка обновления состояния повтора:",
+                error
+              );
+            });
+          }, 2000);
+        }
+      } catch (error) {
+        console.error(
+          "Ошибка проверки повторной обработки:",
+          error
+        );
+      }
+    }
+
+
+    initializeDashboard();
+  </script>
+
+</body>
+</html>
